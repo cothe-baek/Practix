@@ -1,9 +1,11 @@
 def solution(user_id, banned_id):
-    from collections import defaultdict, Counter
+    from collections import defaultdict
     answer = 0
     
     cands = defaultdict(set)
-    cnts = Counter(banned_id)
+    uid2idx = {}
+    for idx, uid in enumerate(user_id):
+        uid2idx[uid] = idx
     
     for bid in banned_id:
         for uid in user_id:
@@ -20,25 +22,24 @@ def solution(user_id, banned_id):
         return 0
     
     lst = []
-    v = set()
     finals = set()
-    def dfs(n):
+    
+    def dfs(n, mask):
         
-        if len(v) == len(banned_id):
-            cand = tuple(sorted(list(v)))
-            if cand not in finals:
-                finals.add(cand)
+        if mask.bit_count() == len(banned_id):
+            if mask not in finals:
+                finals.add(mask)
             return
         
         for uid in cands[banned_id[n]]:
-            if uid in v: continue
-            v.add(uid)
+            idx = uid2idx[uid]
+            if mask & 1 << idx: continue
+            
             lst.append(uid)
-            dfs(n+1)
-            v.remove(uid)
+            dfs(n+1, mask | 1 << idx)
             lst.pop()
             
-    dfs(0)
+    dfs(0, 0)
     
     
     return len(finals)
