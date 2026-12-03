@@ -70,7 +70,6 @@ def solution(dice):
         return lst, mx+1
         
     wins = []
-    print(len(AB_lst))
     for comb_idx, (A, B) in enumerate(AB_lst):
         Aout, mx_a = get_dp(A)
         Bout, mx_b = get_dp(B)
@@ -88,8 +87,7 @@ def solution(dice):
             if Aout[a] == 0: continue
             # print(a, prefix_B[a-1])
             win += Aout[a] * prefix_B[a-1]
-            if mx_b > a:
-                lose += Aout[a] * (prefix_B[mx_b] - prefix_B[a])
+            lose += Aout[a] * (prefix_B[-1] - prefix_B[a])
                 
         wins.append((win, A))
         wins.append((lose, B))
