@@ -1,5 +1,6 @@
 def solution(arr):
     from collections import deque
+    from heapq import heappop, heappush
     N = len(arr)
     answer = 0
     dirs = ((-1, 0), (1, 0), (0, 1), (0, -1))
@@ -29,26 +30,28 @@ def solution(arr):
         - so the visited array should be 3-D, same dimension to queue elements
     """
 
-    
-    q = deque()
+    hq = []
     v = [[[INF]*4 for _ in range(N)] for _ in range(N)]
     
     for i in range(4):
-        q.append((0, 0, i))
+        # cost, row, col, direction
+        heappush(hq, (0, 0, 0, i))
         v[0][0][i] = 0
     
-    while q:
-        ci, cj, cd = q.popleft()
-        cur = v[ci][cj][cd]
+    while hq:
+        cur, ci, cj, cd = heappop(hq)
         
+        if (ci, cj) == (N-1, N-1):
+            return cur
+                
         for nd, (di, dj) in enumerate(dirs):
             ni, nj = ci+di, cj+dj
             if not in_range(ni, nj) or arr[ni][nj]: continue
                 
             cost = cur + 100 if nd == cd else cur + 600
             
-            if cost <= v[ni][nj][nd]:
-                q.append((ni, nj, nd))
+            if cost < v[ni][nj][nd]:
+                heappush(hq, (cost, ni, nj, nd))
                 v[ni][nj][nd] = cost
         
         # print(f'after {ci, cj}')
