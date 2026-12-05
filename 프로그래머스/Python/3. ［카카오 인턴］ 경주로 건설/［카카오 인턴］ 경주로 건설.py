@@ -11,19 +11,14 @@ def solution(arr):
     """
     It's about the minimum cost, not the shortest path.
     
-    Are there any cases that the minimum cost does not come from shortest path?
-    I don't think so
+    There are cases that the minimum cost does not come from shortest path (t.c. #4)
     
-    So let's find the shortest paths first
-    and then calculate the cost of each path.
-    
-    BFS with state (row, col, direction)
     Lower cost always beats the higher cost in a same cell
     -> use visited arrary with cost values
     
     Corner is made when cur direction and nxt direction are different
     
-    Priority Queue might be the optimized answer, but let's try with queue first
+    Priority Queue is the optimized answer
     
     Edge case
         - Lower cost beats Higher cost at same cell only when those directions are same
@@ -40,6 +35,8 @@ def solution(arr):
     
     while hq:
         cur, ci, cj, cd = heappop(hq)
+        if cur > v[ci][cj][cd]:
+            continue
         
         if (ci, cj) == (N-1, N-1):
             return cur
@@ -54,10 +51,5 @@ def solution(arr):
                 heappush(hq, (cost, ni, nj, nd))
                 v[ni][nj][nd] = cost
         
-        # print(f'after {ci, cj}')
-        # for row in v:
-        #     line = ' '.join(f'{'.':>3}' if row[c]==INF else f'{row[c]//100:>3}' for c in range(N))
-        #     print(line)
-        # print()
-    
+        
     return min(v[N-1][N-1])
