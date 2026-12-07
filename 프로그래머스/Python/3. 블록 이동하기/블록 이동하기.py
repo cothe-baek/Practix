@@ -29,10 +29,9 @@ def solution(arr):
             if arr[r][c]:
                 if DBG: print(mode, robot, 'colision')
                 return False
-            if v[mode][r][c]:
-                cnt += 1
         
-        if cnt == 2:
+        mn_r, mn_c = min(robot)
+        if v[mode][mn_r][mn_c]:
             if DBG: print(mode, robot, 'visited')
             return False
         else:
@@ -54,7 +53,6 @@ def solution(arr):
     # mode / time / robot
     q.append((0, 0, [(0, 0), (0, 1)]))
     v[0][0][0] = 1
-    v[0][0][1] = 1
     
     while q:
     # for _ in range(5):
@@ -74,8 +72,8 @@ def solution(arr):
             
             q.append((nm, nt, new_robot))
             if DBG: print(nm, new_robot)
-            for r, c in new_robot:
-                v[nm][r][c] = 1
+            mn_r, mn_c = min(new_robot)
+            v[nm][mn_r][mn_c] = 1
         
         # 회전 후 이동
         nm = 1^cm
@@ -90,8 +88,8 @@ def solution(arr):
                 
                 q.append((nm, nt, new_robot))
                 if DBG: print(nm, new_robot)
-                for r, c in new_robot:
-                    v[nm][r][c] = 1
+                mn_r, mn_c = min(new_robot)
+                v[nm][mn_r][mn_c] = 1
         
         if DBG:
             for r in range(N):
