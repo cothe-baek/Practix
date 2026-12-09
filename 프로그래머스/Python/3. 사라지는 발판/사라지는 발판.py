@@ -21,7 +21,7 @@ def solution(arr, aloc, bloc):
     def in_range(r, c):
         return 0<=r<N and 0<=c<M
     
-    def judge(board, players, turn, cnt=None):
+    def judge(board, players, turn):
         ci, cj = players[turn][0], players[turn][1]
         oi, oj = players[turn^1][0], players[turn^1][1]
         win_cnts = []
@@ -41,7 +41,7 @@ def solution(arr, aloc, bloc):
                 new_players[turn] = (ni, nj)
                 new_players[turn^1] = (oi, oj)
                 
-                result, rcnt = judge(new_board, new_players, turn^1, cnt)
+                result, rcnt = judge(new_board, new_players, turn^1)
                 if result == "lose":
                     win_cnts.append(rcnt)
                 else:
