@@ -11,111 +11,65 @@ class Solution {
         return 0 <= r && r < N && 0 <= c && c < N;
     }
     
-    public void dfs(int[][] arr, int r, int c, boolean foundOne, int curDist) {
-        
+    void dfs(int[][] arr, int r, int c, boolean foundOne, int curDist) {
         if (curDist >= answer) return;
-        
-        int tot = 0;
+
+        int card = arr[r][c];
+        arr[r][c] = 0;                 // 떠날 칸을 먼저 지움
+        boolean done = true;
+
         for (int i = 0; i < N; i++) {
             for (int j = 0; j < N; j++) {
-                tot += arr[i][j];
+                if (arr[i][j] == 0) continue;
+                done = false;          // 남은 카드가 있음
+                if (foundOne && arr[i][j] != card) continue;
+                dfs(arr, i, j, !foundOne, curDist + bfs(arr, r, c, i, j) + 1);
             }
         }
-        
-        if (tot == arr[r][c]) {
-            answer = curDist;
-            return;
-        }
-        
-        List<int[]> nxts = new ArrayList<>();
-        for (int i = 0; i < N; i++) {
-            for (int j = 0; j < N; j++) {
-                if (i == r && j == c) continue;
-                if (foundOne && arr[i][j] == arr[r][c]) {
-                    nxts.add(new int[] {i, j});
-                }
-                else if (!foundOne && arr[i][j] > 0) {
-                    nxts.add(new int[] {i, j});
-                }
-            }
-        }
-        
-        int tmp = arr[r][c];
-        for (int[] nxt : nxts) {
-            int ni = nxt[0], nj = nxt[1];
-            int[][] narr = new int[N][];
-            for (int i = 0; i < N; i++) narr[i] = arr[i];
-            
-            arr[r][c] = 0;
-            v[r][c] = true;
-            dfs(arr, ni, nj, !foundOne, curDist + bfs(narr, r, c, ni, nj) + 1);
-            arr[r][c] = tmp;
-            v[r][c] = false;
-        }
-        
+
+        if (done) answer = curDist;
+        arr[r][c] = card;              // 되돌리기
     }
     
     public int solution(int[][] board, int r, int c) {
-        
-        if (board[r][c] > 0) {
-            dfs(board, r, c, true, 1);
-        } else {
-            dfs(board, r, c, false, 0);
+        for (int i = 0; i < N; i++) {
+            for (int j = 0; j < N; j++) {
+                if (board[i][j] == 0) continue;
+                dfs(board, i, j, true, bfs(board, r, c, i, j) + 1);
+            }
         }
-            
-        
         return answer;
     }
-    
 
-    public int bfs(int[][] arr, int si, int sj, int ei, int ej) {
+    void visit(Queue<int[]> q, int[][] v, int i, int j, int dist) {
+        if (!inRange(i, j) || v[i][j] > 0) return;
+        v[i][j] = dist;
+        q.add(new int[] {i, j});
+    }
+
+    int bfs(int[][] arr, int si, int sj, int ei, int ej) {
         Queue<int[]> q = new ArrayDeque<>();
         int[][] v = new int[N][N];
-        
-        q.add(new int[] {si, sj});
-        v[si][sj] = 1;
-        
+        visit(q, v, si, sj, 1);
+
         while (!q.isEmpty()) {
             int[] cur = q.poll();
             int ci = cur[0], cj = cur[1];
-            
-            if (ci == ei && cj == ej) {
-                return v[ci][cj] - 1;
-            }
-            
-            // 상하좌우 이동
+            int next = v[ci][cj] + 1;
+            if (ci == ei && cj == ej) return v[ci][cj] - 1;
+
             for (int d = 0; d < 4; d++) {
-                int ni = ci + di[d], nj = cj + dj[d];
-                
-                if (!inRange(ni, nj)) continue;
-                if (v[ni][nj] > 0) continue;
-                
-                q.add(new int[] {ni, nj});
-                v[ni][nj] = v[ci][cj] + 1;
-            }
-            
-            // ctrl 이동
-            for (int d = 0; d < 4; d++) {
-                int ni = -1, nj = -1;
-                for (int step = 1; step < N; step++) {
-                    int pi = ci + di[d] * step, pj = cj + dj[d] * step;
-                    
-                    if (inRange(pi, pj)) {
-                        ni = pi; nj = pj;
-                        if (arr[ni][nj] > 0) break;
-                    }
-                    else break;
+                visit(q, v, ci + di[d], cj + dj[d], next);       // 한 칸 이동
+
+                int ni = ci, nj = cj;                            // Ctrl 이동
+                while (inRange(ni + di[d], nj + dj[d])) {
+                    ni += di[d];
+                    nj += dj[d];
+                    if (arr[ni][nj] > 0) break;
                 }
-                
-                if (!inRange(ni, nj)) continue;
-                if (v[ni][nj] > 0) continue;
-                
-                q.add(new int[] {ni, nj});
-                v[ni][nj] = v[ci][cj] + 1;
+                visit(q, v, ni, nj, next);
             }
         }
-        
         return -1;
-        
     }
 }
