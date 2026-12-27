@@ -1,28 +1,27 @@
 def solution(n, bans):
     answer = ''
-    def to_num(s):
+    
+    def toNum(s):
         num = 0
         for c in s:
             num *= 26
             num += ord(c) - ord('a') + 1
+
         return num
     
-    def to_spell(num):
-        s = ''
+    def toSpell(num):
+        s = []
         while num > 0:
             num, r = divmod(num - 1, 26)
-            c = chr(97 + r)
-            s += c
-        return s[::-1]
+            s.append(chr(r + 97))
+            
+        return ''.join(s[::-1])
     
-    bans.sort(key=lambda x: (len(x), x))
-    
-    bans = [to_num(x) for x in bans]
+    bans = [toNum(s) for s in bans]
+    bans.sort()
     
     for num in bans:
         if num <= n:
-            n += 1;
-        else:
-            break
+            n += 1
     
-    return to_spell(n)
+    return toSpell(n)
